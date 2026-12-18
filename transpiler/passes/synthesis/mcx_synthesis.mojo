@@ -39,6 +39,7 @@ def _mcphase_noancilla(controls: List[Int], target_q: Int, lam: Float64) -> List
     _extend(g, _mcphase_noancilla(rest, target_q, lam / 2))
     return g^
 
+# 26 * 3^(n - 3) - 2
 def mcx_noancilla(controls: List[Int], target_q: Int) -> List[GateOp]:
     var g = List[GateOp]()
     var n = len(controls)
@@ -54,6 +55,7 @@ def mcx_noancilla(controls: List[Int], target_q: Int) -> List[GateOp]:
         g.append(_H(target_q))
     return g^
 
+# 6n - 6
 def mcx_vchain(controls: List[Int], target_q: Int, ancilla: List[Int]) -> List[GateOp]:
     var n = len(controls)
     if n <= 2:
@@ -117,6 +119,7 @@ def _kg24_greedy(n: Int) -> _Ladder:
 def _kq(idx: Int, controls: List[Int], ancilla: Int) -> Int:
     return ancilla if idx == 0 else controls[idx - 1]
 
+# 12n - 18
 def mcx_recursion(controls: List[Int], target_q: Int, ancilla: Int) -> List[GateOp]:
     var n = len(controls)
     if n <= 2:
@@ -147,6 +150,7 @@ def mcx_recursion(controls: List[Int], target_q: Int, ancilla: Int) -> List[Gate
         _extend(g, Linv)
     return g^
 
+# 3 * 2^n - 4
 def mcx_gray_code(controls: List[Int], target_q: Int) -> List[GateOp]:
     var n = len(controls)
     if n <= 2:

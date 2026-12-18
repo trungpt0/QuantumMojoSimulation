@@ -449,7 +449,6 @@ struct KAKDecomposer(Copyable, Movable):
             return False
         return False
 
-    # loai nhanh bang vet; U_B chi tinh 1 lan
     def _try(self, cand: Steps, u: CMatrix, su: Spec, tu: Tuple[Float64, Float64, Float64, Float64], mut out: Steps) -> Bool:
         try:
             var us = _to_su4(cand.matrix())

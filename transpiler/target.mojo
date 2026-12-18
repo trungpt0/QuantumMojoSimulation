@@ -70,6 +70,7 @@ struct Target(Copyable, Movable):
         self.basis_gates = new_basis^
 
     def has_ccx(self) -> Bool: return self.supports_gate("CCX")
+    def has_ccz(self) -> Bool: return self.supports_gate("CCZ")
     def has_cx(self) -> Bool: return self.supports_gate("CX")
     def has_h(self) -> Bool: return self.supports_gate("H")
     def has_sx(self) -> Bool: return self.supports_gate("SX")
