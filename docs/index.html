@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qompiler API reference</title>
+<meta name="claude:search" content="Documentation website for Qompiler, a quantum circuit compiler with a Python API and a Mojo backend. Readers find install steps, a quick start, and reference sections for circuits, devices, compiling, results, synthesis and QASM, with copyable code examples. Styled like a crisp medicine-box label in emerald, pink and black, with a drawing of a 20-qubit device graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e8f3ee);--soft:light-dark(#4a4f4c,#a9c2b6);--em:light-dark(#00a86b,#2ccf8d);--emd:light-dark(#007a4e,#7ee3b8);--pink:light-dark(#ffd6e0,#3b1a26);--line:light-dark(#0b0b0b,#2b4a3c);--code:light-dark(#f4fbf7,#0a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}
+h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px;margin-top:1.4em}
+p{max-width:70ch}a{color:var(--emd)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;gap:18px;align-items:center;padding:10px max(5vw,16px)}
+nav b{font-size:18px;font-weight:800;flex:none}
+nav .scroll{display:flex;gap:4px}
+nav .scroll a{color:var(--bg);text-decoration:none;padding:10px 10px;border-radius:6px;font-weight:600;font-size:15px;white-space:nowrap}
+nav .scroll a:hover,nav .scroll a:focus-visible{background:var(--em);color:#04140d;outline:none}
+</style>
+<nav><div class="wrap"><b>Qompiler</b><div class="scroll">
+<a href="#install">Install</a><a href="#start">Quick start</a><a href="#circuit">Circuit</a><a href="#text">Text syntax</a><a href="#device">Device</a><a href="#compile">Compile</a><a href="#result">Result</a><a href="#synth">Synthesis</a><a href="#qasm">QASM</a><a href="#gates">Gates</a>
+</div></div></nav>
+
+<style>
+.hero{background:var(--em);color:#04140d}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px);margin-bottom:.3em}
+.hero p{font-size:18px;margin:0 0 1.2em}
+.pill{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cmd{display:flex;align-items:center;gap:10px;background:#04140d;color:#e8f3ee;border-radius:10px;padding:6px 6px 6px 16px}
+.cmd code{font-size:16px}
+.copy{font:600 14px "Schibsted Grotesk",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--pink);color:#0b0b0b;cursor:pointer}
+.copy:focus-visible{outline:3px solid #0b0b0b;outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:600}
+.box{background:#ffffff;color:#0b0b0b;border:2px solid #04140d;border-radius:14px;padding:14px}
+.box figcaption{font-size:14px;color:#2f3532;margin-top:6px}
+#graph{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero band"><div class="wrap">
+<div>
+<h1>Compile quantum circuits in Python, run the compiler in Mojo</h1>
+<p>Build a circuit, pick a device, call <code>compile</code>. Layout, routing, gate translation and optimization run natively in Mojo and come back as a clean circuit on physical qubits.</p>
+<div class="pill"><div class="cmd"><code>pip install qompiler</code><button class="copy" data-copy="pip install qompiler">Copy</button></div></div>
+<div class="facts"><span>Python 3.12 / 3.13</span><span>Linux x86-64</span><span>Version 0.3.0</span></div>
+</div>
+<figure class="box" style="margin:0">
+<svg id="graph" viewBox="0 0 360 300" role="img" aria-label="A 20-qubit device graph with a 4-qubit ring placed on qubits 0, 1, 6 and 5"></svg>
+<figcaption>A 4-qubit ring circuit placed on a 20-qubit device: the compiler found a square of connected qubits, so no SWAPs are needed.</figcaption>
+</figure>
+</div></header>
+
+<style>
+.code{position:relative;margin:14px 0 6px}
+.code .copy{position:absolute;top:8px;right:8px;min-height:36px;background:var(--pink);color:#0b0b0b}
+.code pre{margin:0;background:var(--code);border:2px solid var(--line);border-radius:12px;padding:16px 16px;padding-right:84px}
+.out pre{background:transparent;border-style:dashed}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.label{font-size:14px;font-weight:600;color:var(--soft);margin:18px 0 0}
+</style>
+<section id="install" class="band"><div class="wrap two">
+<div>
+<h2>Install</h2>
+<p>Qompiler ships as a prebuilt wheel. You do not need Mojo or any compiler on your machine.</p>
+<div class="code"><button class="copy">Copy</button><pre><code>pip install qompiler
+# upgrade to the newest release
+pip install --upgrade qompiler</code></pre></div>
+<p>On Google Colab, run the install cell, then use <b>Runtime → Restart session</b> after an upgrade so Python loads the new version.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Requirements</h3>
+<table class="stack" style="width:100%;border-collapse:collapse">
+<thead><tr><th style="text-align:left">Item</th><th style="text-align:left">Supported</th></tr></thead>
+<tbody>
+<tr><td>Python</td><td>3.12, 3.13</td></tr>
+<tr><td>System</td><td>Linux x86-64, glibc 2.35 or newer (Ubuntu 22.04+, Colab)</td></tr>
+<tr><td>CPU</td><td>x86-64-v3 (AVX2): Intel Haswell 2013+, AMD Zen and newer</td></tr>
+<tr><td>Dependencies</td><td>numpy; qiskit is optional, only for <code>to_qiskit()</code></td></tr>
+</tbody></table>
+<div class="code"><button class="copy">Copy</button><pre><code>import qompiler as qp
+print(qp.__version__, qp.info())</code></pre></div>
+</div>
+</div></section>
+
+<style>
+.pinkband{background:var(--pink)}
+.pinkband .code pre{background:var(--bg)}
+</style>
+<section id="start" class="band pinkband"><div class="wrap">
+<h2>Quick start</h2>
+<p>Three steps: build a circuit, choose a device, compile. Every gate method returns the circuit, so calls chain.</p>
+<div class="two">
+<div class="code"><button class="copy">Copy</button><pre><code>import qompiler as qp
+
+c = qp.Circuit(3)
+c.H(0).CX(0, 1).CCX(0, 1, 2).RZ(2, 0.5)
+c.measure()
+
+dev = qp.Device.line(3)          # 3 qubits in a row, IBM basis
+res = c.compile(dev)
+
+print(res)                       # summary
+print(res.circuit)               # drawn circuit
+res.save("out.qasm")             # OpenQASM 3</code></pre></div>
+<div class="code out"><pre><code>Compiled for line(3), basis CX RZ SX X
+  gates 27   two-qubit 9   depth 19   6.0 ms
+  layout  q0 -> 1   q1 -> 0   q2 -> 2
+
+q0: ─RZ(1.57)──SX──RZ(1.57)──●── ...
+q1: ─────────────────────────⊕── ...
+q2: ──────────────────────────── ...</code></pre></div>
+</div>
+<p class="label">Example output. Exact gate counts depend on the release.</p>
+</div></section>
+
+<style>
+table.ref{width:100%;border-collapse:collapse;margin-top:10px}
+table.ref th,table.ref td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.ref th{font-weight:800;border-bottom:2px solid var(--line)}
+table.ref td:first-child{font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap}
+</style>
+<section id="circuit" class="band"><div class="wrap">
+<h2>Circuit: gates are methods, qubits first</h2>
+<p>Gate methods use upper-case names and take the qubits first, then the angles, the same order as the Mojo core. <code>c.RZ(2, 0.5)</code> rotates qubit 2 by 0.5 rad.</p>
+<div class="two">
+<div class="code"><button class="copy">Copy</button><pre><code>import numpy as np
+import qompiler as qp
+
+c = qp.Circuit(4, name="demo")
+c.H(0).X(1).SX(2)                  # single-qubit gates
+c.RX(0, np.pi/2).U(3, 0.3, 0.1, 0.2)
+c.CX(0, 1).CZ(1, 2).SWAP(2, 3).CP(0, 3, np.pi/4)
+c.CCX(0, 1, 2)
+c.MCX([0, 1, 2], 3)                # controls, target
+c.MCRZ([0, 1], 3, 0.25)
+c.unitary(np.eye(4)[[1, 0, 2, 3]], [0, 2])
+c.barrier()
+c.measure(0, 1)                    # or c.measure() for all
+
+print(c.size, c.two_qubit, c.depth)
+print(c.count())                   # {'CX': 1, 'H': 1, ...}
+print(c)                           # text drawing</code></pre></div>
+<div>
+<table class="ref stack"><thead><tr><th>Member</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Circuit(n, name="")</td><td>Empty circuit on n qubits.</td></tr>
+<tr><td>c.H(q) … c.MCU(cs, t, θ, φ, λ)</td><td>Append a gate and return the circuit. See the gate table below.</td></tr>
+<tr><td>c.gate(name, *qubits, params=())</td><td>Append any gate by name.</td></tr>
+<tr><td>c.unitary(U, qubits)</td><td>Arbitrary unitary matrix; qubits[0] is the most significant bit.</td></tr>
+<tr><td>c.measure(*qs)</td><td>Measure the given qubits, or all of them.</td></tr>
+<tr><td>c.add(text)</td><td>Append gates written in the text syntax.</td></tr>
+<tr><td>c += other</td><td>Append another circuit or a single Op.</td></tr>
+<tr><td>c.size / two_qubit / depth</td><td>Gate count, multi-qubit gate count, circuit depth.</td></tr>
+<tr><td>c.count()</td><td>Gate counts by name.</td></tr>
+<tr><td>c.draw()</td><td>Text drawing (also what <code>print(c)</code> shows).</td></tr>
+<tr><td>c.compile(device, …)</td><td>Same as <code>qp.compile(c, device, …)</code>.</td></tr>
+<tr><td>c.qasm(version=3) / c.save(path)</td><td>Export to OpenQASM 3 or 2.</td></tr>
+<tr><td>c.to_qiskit()</td><td>Convert to a Qiskit circuit (needs qiskit).</td></tr>
+</tbody></table>
+</div>
+</div>
+</div></section>
+
+<section id="text" class="band pinkband"><div class="wrap two">
+<div>
+<h2>Text syntax</h2>
+<p>Write gates as text, one per line or separated by <code>;</code>. Qubits come first, then angles. Angles accept <code>pi</code>. Multi-controlled gates put their angles after <code>@</code>. Lines starting with <code>#</code> are comments.</p>
+<p><code>qp.Circuit.parse(text)</code> builds a new circuit and works out the qubit count from the highest qubit used.</p>
+</div>
+<div class="code"><button class="copy">Copy</button><pre><code>import qompiler as qp
+
+c = qp.Circuit.parse("""
+# Bell pair, then a Toffoli
+h 0; cx 0 1
+rz 2 pi/4
+ccx 0 1 2
+mcrz 0 1 2 3 @ 0.25     # controls 0 1 2, target 3
+measure
+""")
+
+c.add("x 3; swap 2 3")</code></pre></div>
+</div></section>
+
+<section id="device" class="band"><div class="wrap">
+<h2>Device: connectivity plus a native gate set</h2>
+<p>A device lists which physical qubits can talk to each other and which gates the hardware runs. Pick a preset shape and a basis by name, or give your own edges.</p>
+<div class="two">
+<div class="code"><button class="copy">Copy</button><pre><code>import qompiler as qp
+
+qp.Device.line(5)                       # 0-1-2-3-4
+qp.Device.ring(8, basis="clifford_t")
+qp.Device.grid(3, 4)                    # 3 rows x 4 columns
+qp.Device.full(5, basis=["CX", "U"])
+qp.Device.tokyo()                       # IBM Q20 Tokyo, 20 qubits
+
+dev = qp.Device(4, edges=[(0, 1), (1, 2), (2, 3)],
+                basis="ibm", name="my_chip")
+print(dev, dev.neighbors(1), dev.supports("SX"))</code></pre></div>
+<div>
+<table class="ref stack"><thead><tr><th>Basis name</th><th>Gates</th></tr></thead><tbody>
+<tr><td>"ibm"</td><td>CX, RZ, SX, X (default)</td></tr>
+<tr><td>"ibm_ecr"</td><td>ECR, RZ, SX, X</td></tr>
+<tr><td>"clifford_t"</td><td>CX, H, S, SDG, T, TDG, X</td></tr>
+<tr><td>"universal"</td><td>CX, U</td></tr>
+<tr><td>list of names</td><td>Any gate set, for example <code>["CZ", "RZ", "SX"]</code></td></tr>
+</tbody></table>
+<p class="label">Clifford+T can only represent angles that are multiples of π/4, so circuits with other angles fail to compile for that basis.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;padding:0;list-style:none}
+.steps li{flex:1 1 150px;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px}
+.steps b{display:block;font-size:17px}
+.steps span{font-size:14px;opacity:.85}
+</style>
+<section id="compile" class="band pinkband"><div class="wrap">
+<h2>Compile: one call runs five stages</h2>
+<ol class="steps">
+<li><b>Synthesis</b><span>MCX, MCU, Toffoli and unitaries into 1- and 2-qubit gates</span></li>
+<li><b>Layout</b><span>VF2 perfect match, else SABRE</span></li>
+<li><b>Routing</b><span>SABRE inserts SWAPs where qubits are not neighbours</span></li>
+<li><b>Translation</b><span>Rewrite into the device basis</span></li>
+<li><b>Optimization</b><span>Cancel, commute and resynthesize until nothing improves</span></li>
+</ol>
+<div class="two">
+<div class="code"><button class="copy">Copy</button><pre><code>res = qp.compile(c, dev)                 # all defaults
+res = c.compile(dev, layout="sabre", trials=50)
+res = c.compile(dev, initial_layout={0: 4, 1: 3, 2: 2})
+res = c.compile(dev, optimize=False)
+res = c.compile(dev, verbose=True)        # per-pass report
+
+# your own pipeline, passes joined by ">"
+res = c.compile(dev, pipeline="synth > vf2 > route > translate > optimize")
+print(qp.passes())                        # every pass name</code></pre></div>
+<div>
+<table class="ref stack"><thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>layout</td><td>"auto"</td><td>"auto", "vf2", "sabre" or "trivial"</td></tr>
+<tr><td>initial_layout</td><td>None</td><td>Dict or list, logical qubit to physical qubit</td></tr>
+<tr><td>trials</td><td>20</td><td>SABRE layout attempts</td></tr>
+<tr><td>routing</td><td>True</td><td>Insert SWAPs; turn off only if the circuit already fits</td></tr>
+<tr><td>optimize</td><td>True</td><td>Run the optimization loop</td></tr>
+<tr><td>iterations</td><td>10</td><td>Maximum optimization rounds</td></tr>
+<tr><td>pipeline</td><td>None</td><td>Pass names joined by "&gt;"; replaces the stages above</td></tr>
+<tr><td>verbose</td><td>False</td><td>Print gate counts after every pass</td></tr>
+</tbody></table>
+</div>
+</div>
+<h3>Pass names</h3>
+<div class="scroll"><table class="ref"><thead><tr><th class="name">Name</th><th>Also accepted</th><th>What it does</th></tr></thead><tbody id="passes"></tbody></table></div>
+<p class="label">Measurements are supported at the end of a circuit. They are set aside during compilation and placed back on the matching physical qubits.</p>
+</div></section>
+
+<section id="result" class="band"><div class="wrap two">
+<div>
+<h2>Result</h2>
+<p><code>compile</code> returns a <code>Result</code>. Its circuit lives on physical qubits, so its width equals the device size.</p>
+<div class="code"><button class="copy">Copy</button><pre><code>res = c.compile(qp.Device.tokyo())
+
+res.circuit        # qp.Circuit on physical qubits
+res.layout         # {0: 1, 1: 0, 2: 6, 3: 5}
+res.gates, res.two_qubit, res.depth, res.time_ms
+print(res)         # one-paragraph summary
+res.qasm()         # OpenQASM 3 text
+res.save("out.qasm", version=2)</code></pre></div>
+</div>
+<div>
+<table class="ref stack" style="margin-top:56px"><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>circuit</td><td>Circuit</td><td>Compiled circuit in the device basis</td></tr>
+<tr><td>layout</td><td>dict</td><td>Logical qubit → physical qubit</td></tr>
+<tr><td>gates</td><td>int</td><td>Gate count, measurements excluded</td></tr>
+<tr><td>two_qubit</td><td>int</td><td>Two-qubit gates, the main cost on hardware</td></tr>
+<tr><td>depth</td><td>int</td><td>Circuit depth</td></tr>
+<tr><td>time_ms</td><td>float</td><td>Compile time including the call into Mojo</td></tr>
+<tr><td>device</td><td>Device</td><td>The device it was compiled for</td></tr>
+</tbody></table>
+</div>
+</div></section>
+
+<section id="synth" class="band pinkband"><div class="wrap two">
+<div>
+<h2>Synthesis</h2>
+<p>Turn a matrix or a multi-controlled gate straight into elementary gates. Without <code>basis</code> the result uses RZ, RY and CX; with a basis it is translated.</p>
+<p>Matrices are big-endian: qubit 0 is the most significant bit of the row index. Qiskit uses the opposite order.</p>
+</div>
+<div class="code"><button class="copy">Copy</button><pre><code>import numpy as np
+import qompiler as qp
+from qompiler import synth
+
+H  = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+CX = np.eye(4)[[0, 1, 3, 2]]
+
+synth.euler(H, form="ZSX")      # 1 qubit: ZYZ, ZXZ, ZSX or U
+synth.kak(CX)                   # 2 qubits, optimal CX count
+synth.qsd(np.eye(8)[[0,1,2,3,4,5,7,6]])  # n qubits
+synth.unitary(CX, basis="ibm")  # picks Euler, KAK or QSD
+
+synth.mcx(5, ancillas=3)        # MCX with 5 controls
+synth.mcx(5, method="gray_code")</code></pre></div>
+</div></section>
+
+<section id="qasm" class="band"><div class="wrap two">
+<div>
+<h2>QASM in and out</h2>
+<p>Export any circuit without matrix or multi-controlled gates, and read back simple QASM 2 or 3 files with one register named <code>q</code>.</p>
+</div>
+<div class="code"><button class="copy">Copy</button><pre><code>text = res.circuit.qasm()          # OpenQASM 3
+res.circuit.save("out.qasm", version=2)
+
+c = qp.load_qasm("out.qasm")
+c = qp.from_qasm(text)</code></pre></div>
+</div></section>
+
+<section id="gates" class="band pinkband"><div class="wrap">
+<h2>Gate reference</h2>
+<p>Method arguments: qubits first, then angles in radians. The text syntax uses the same order with lower-case names.</p>
+<div class="scroll"><table class="ref"><thead><tr><th class="name">Method</th><th>Text</th><th>Qubits</th><th>Angles</th></tr></thead><tbody id="gtab"></tbody></table></div>
+</div></section>
+
+<style>
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--em)}
+</style>
+<footer class="band"><div class="wrap">
+<b>Qompiler 0.3.0</b>
+<span>Python API with a Mojo backend</span>
+<a href="#install">Back to top</a>
+</div></footer>
+
+<script>
+{
+const TOKYO=[[0,1],[1,2],[2,3],[3,4],[0,5],[1,6],[1,7],[2,6],[2,7],[3,8],[3,9],[4,8],[4,9],[5,6],[6,7],[7,8],[8,9],[5,10],[5,11],[6,10],[6,11],[7,12],[7,13],[8,12],[8,13],[9,14],[10,11],[11,12],[12,13],[13,14],[10,15],[11,16],[11,17],[12,16],[12,17],[13,18],[13,19],[14,18],[14,19],[15,16],[16,17],[17,18],[18,19]];
+const MAP={0:"q0",1:"q1",6:"q2",5:"q3"};
+const RING=[[0,1],[1,6],[6,5],[5,0]];
+const pos=i=>[40+(i%5)*70,40+Math.floor(i/5)*72];
+const hot=(a,b)=>RING.some(([x,y])=>(x==a&&y==b)||(x==b&&y==a));
+const g=document.getElementById('graph');
+let s=TOKYO.map(([a,b])=>{const[x1,y1]=pos(a),[x2,y2]=pos(b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot(a,b)?'#00a86b':'#c9d2cd'}" stroke-width="${hot(a,b)?7:2.5}" stroke-linecap="round"/>`}).join('');
+for(let i=0;i<20;i++){const[x,y]=pos(i),m=MAP[i];
+s+=`<circle cx="${x+2}" cy="${y+3}" r="17" fill="#000" opacity=".12"/><circle cx="${x}" cy="${y}" r="17" fill="${m?'#00a86b':'#ffffff'}" stroke="#04140d" stroke-width="2"/>`;
+s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${m?13:12}" font-weight="600" fill="${m?'#ffffff':'#4a4f4c'}">${m||i}</text>`}
+g.innerHTML=s;
+
+const P=[["synth","hls","Synthesize MCX, MCU, CCX, CCZ and unitary gates"],["vf2","vf2_layout","Find a layout that needs no SWAPs"],["sabre","sabre_layout","SABRE layout search"],["layout","auto_layout","VF2 first, SABRE if VF2 finds nothing"],["trivial","trivial_layout","Logical qubit i on physical qubit i"],["set_layout","","Use initial_layout as given"],["route","sabre_swap","SABRE routing, inserts SWAPs"],["translate","basis_translator","Rewrite into the device basis"],["identity","remove_identity","Drop gates equal to identity"],["diag_measure","remove_diagonal_before_measure","Drop diagonal gates right before a measurement"],["cancel","inverse_cancellation","Cancel adjacent inverse pairs"],["commute","commutative_cancellation","Cancel inverse pairs through commuting gates"],["resynth","consolidate_resynth","Collect 2-qubit blocks, resynthesize with KAK, keep if better"],["optimize","","Repeat the optimization passes until nothing improves"]];
+document.getElementById('passes').innerHTML=P.map(([a,b,c])=>`<tr><td class="name">${a}</td><td>${b?`<code>${b}</code>`:''}</td><td>${c}</td></tr>`).join('');
+
+const G=[["H(q)","h q",1,"—"],["X(q) Y(q) Z(q)","x q",1,"—"],["S(q) SDG(q) T(q) TDG(q)","s q",1,"—"],["SX(q) SXDG(q)","sx q",1,"—"],["RX(q, θ) RY(q, θ) RZ(q, θ)","rz q θ",1,"θ"],["P(q, λ)","p q λ",1,"λ"],["U(q, θ, φ, λ)","u q θ φ λ",1,"θ φ λ"],["CX(c, t) CZ(c, t)","cx c t",2,"—"],["SWAP(a, b) ECR(a, b)","swap a b",2,"—"],["CP(c, t, λ)","cp c t λ",2,"λ"],["CCX(c0, c1, t) CCZ(c0, c1, t)","ccx c0 c1 t",3,"—"],["MCX(controls, t)","mcx c… t",'any',"—"],["MCP(controls, t, λ)","mcp c… t @ λ",'any',"λ"],["MCRX / MCRY / MCRZ(controls, t, θ)","mcrz c… t @ θ",'any',"θ"],["MCU(controls, t, θ, φ, λ)","mcu c… t @ θ φ λ",'any',"θ φ λ"],["unitary(U, qubits)","—",'any',"matrix"],["measure(*qs)","measure [q…]",'any',"—"],["barrier(*qs)","barrier [q…]",'any',"—"]];
+document.getElementById('gtab').innerHTML=G.map(([a,b,c,d])=>`<tr><td class="name"><code>${a}</code></td><td><code>${b}</code></td><td>${c}</td><td>${d}</td></tr>`).join('');
+
+document.addEventListener('click',async e=>{
+const b=e.target.closest('.copy');if(!b)return;
+const t=b.dataset.copy||b.parentElement.querySelector('code')?.textContent||'';
+try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}
+setTimeout(()=>{b.textContent='Copy'},1600)});
+}
+</script>
+</body>
+</html>
