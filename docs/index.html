@@ -209,7 +209,7 @@ qp.Device.line(5)                       # 0-1-2-3-4
 qp.Device.ring(8, basis="clifford_t")
 qp.Device.grid(3, 4)                    # 3 rows x 4 columns
 qp.Device.full(5, basis=["CX", "U"])
-qp.Device.tokyo()                       # IBM Q20 Tokyo, 20 qubits
+qp.Device.ibm_q20_tokyo()                       # IBM Q20 Tokyo, 20 qubits
 
 dev = qp.Device(4, edges=[(0, 1), (1, 2), (2, 3)],
                 basis="ibm", name="my_chip")
@@ -274,7 +274,7 @@ print(qp.passes())                        # every pass name</code></pre></div>
 <div>
 <h2>Result</h2>
 <p><code>compile</code> returns a <code>Result</code>. Its circuit lives on physical qubits, so its width equals the device size.</p>
-<div class="code"><button class="copy">Copy</button><pre><code>res = c.compile(qp.Device.tokyo())
+<div class="code"><button class="copy">Copy</button><pre><code>res = c.compile(qp.Device.ibm_q20_tokyo())
 
 res.circuit        # qp.Circuit on physical qubits
 res.layout         # {0: 1, 1: 0, 2: 6, 3: 5}
